@@ -1,0 +1,187 @@
+<template>
+  <div
+      class="preview-mode"
+      :class="{ 'cloze-mode': isCloze, 'highlight-active': !!highlightColor }"
+  >
+    <div
+        ref="contentRef"
+        class="text-content"
+        @mousedown="handleMouseDown"
+        @mouseup="handleMouseUp"
+        v-html="renderedContent"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, watch } from 'vue';
+import type { Highlight, HighlightColor } from '@/api/types';
+import { useTextHighlighter } from '@/composables/useTextHighlighter';
+
+const props = defineProps<{
+  content: string;
+  highlights: Highlight[];
+  isCloze: boolean;
+  highlightColor: HighlightColor | null;
+}>();
+
+const emit = defineEmits<{
+  'add-highlight': [text: string];
+}>();
+
+const contentRef = ref<HTMLElement>();
+const renderKey = ref(0);
+const { renderHighlights } = useTextHighlighter();
+
+const renderedContent = computed(() => {
+  renderKey.value;
+
+  if (!props.content) {
+    return '<p class="empty-content">暂无内容</p>';
+  }
+
+  // 关键修复：先处理内容，再渲染高亮
+  let processedContent = props.content;
+
+  // 如果内容包含 <br> 标签，说明已经是 HTML 格式
+  // 如果不包含，将 \n 转换为 <br>
+  if (!processedContent.includes('<br') && !processedContent.includes('<p')) {
+    processedContent = processedContent
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/\n/g, '<br>');
+  }
+
+  return renderHighlights(processedContent, props.highlights, props.isCloze);
+});
+
+// highlights 变化时强制更新
+watch(() => props.highlights, () => {
+  renderKey.value++;
+}, { deep: true });
+
+const isSelecting = ref(false);
+const selectionLock = ref(false);
+
+function handleMouseDown() {
+  if (!props.highlightColor) return;
+  isSelecting.value = true;
+}
+
+function handleMouseUp(event: MouseEvent) {
+  if (selectionLock.value) return;
+
+  if (!isSelecting.value || !props.highlightColor) {
+    isSelecting.value = false;
+    return;
+  }
+
+  const selection = window.getSelection();
+  const selectedText = selection?.toString().trim();
+
+  if (selectedText && selectedText.length > 0) {
+    const range = selection?.getRangeAt(0);
+    if (range && contentRef.value?.contains(range.commonAncestorContainer)) {
+      const exists = props.highlights.some(h => h.text === selectedText);
+      if (!exists) {
+        selectionLock.value = true;
+        emit('add-highlight', selectedText);
+        setTimeout(() => {
+          selectionLock.value = false;
+        }, 100);
+      }
+    }
+    selection?.removeAllRanges();
+  }
+
+  isSelecting.value = false;
+}
+</script>
+
+<style scoped>
+.preview-mode {
+  position: relative;
+}
+
+.preview-mode.highlight-active::before {
+  content: '✏️ 划词标记模式已开启';
+  position: absolute;
+  top: -30px;
+  right: 0;
+  background: #409eff;
+  color: white;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  z-index: 10;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.text-content {
+  line-height: 1.8;
+  font-size: 15px;
+  color: #303133;
+  min-height: 300px;
+  padding: 20px;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  background: #fafafa;
+  user-select: text;
+  cursor: text;
+  letter-spacing: 0.05em;  /* 字符间距 */
+  word-spacing: 0.1em;     /* 单词间距 */
+}
+
+.empty-content {
+  color: #999;
+  text-align: center;
+  padding: 40px;
+}
+
+:deep(.highlight-yellow) {
+  background: rgba(255, 193, 7, 0.4);
+  border-bottom: 2px solid #ffc107;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+:deep(.highlight-green) {
+  background: rgba(76, 175, 80, 0.4);
+  border-bottom: 2px solid #4caf50;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+:deep(.highlight-red) {
+  background: rgba(244, 67, 54, 0.4);
+  border-bottom: 2px solid #f44336;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+:deep(.highlight-blue) {
+  background: rgba(33, 150, 243, 0.4);
+  border-bottom: 2px solid #2196f3;
+  padding: 2px 4px;
+  border-radius: 3px;
+}
+
+.cloze-mode :deep(.cloze-blank) {
+  background: transparent !important;
+  border-bottom: 2px dashed #909399;
+  color: transparent;
+  cursor: pointer;
+  user-select: none;
+}
+
+.cloze-mode :deep(.cloze-blank):hover {
+  color: #303133;
+  background: rgba(102, 126, 234, 0.1) !important;
+}
+</style>

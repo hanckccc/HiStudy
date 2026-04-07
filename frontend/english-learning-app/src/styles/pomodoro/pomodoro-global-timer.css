@@ -1,0 +1,256 @@
+.global-timer-container {
+  position: fixed;
+  top: 80px;
+  right: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.floating-timer {
+  position: relative;
+  width: 280px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  pointer-events: auto;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.floating-timer:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.floating-timer.running {
+  border-color: var(--type-color);
+}
+
+.floating-timer.rest {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(139, 92, 246, 0.1) 100%);
+}
+
+/* CSS 动画背景 - 替代 Lottie */
+.timer-bg-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pulse-rings {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 40px;
+}
+
+.pulse-ring {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border: 2px solid var(--type-color);
+  border-radius: 50%;
+  opacity: 0;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.pulse-ring.ring-1 {
+  animation: pulse-ring 2s ease-out infinite;
+}
+
+.pulse-ring.ring-2 {
+  animation: pulse-ring 2s ease-out infinite 0.5s;
+}
+
+.pulse-ring.ring-3 {
+  animation: pulse-ring 2s ease-out infinite 1s;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: translateY(-50%) scale(0.8);
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+.gradient-orb {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.2;
+  top: -30px;
+  right: -30px;
+  transition: opacity 0.3s;
+}
+
+.floating-timer:hover .gradient-orb {
+  opacity: 0.4;
+}
+
+.timer-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.timer-icon {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.pulse-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--type-color);
+  border-radius: 50%;
+  top: 4px;
+  right: 4px;
+  animation: dot-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes dot-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.6); opacity: 0.5; }
+}
+
+.tomato {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+}
+
+.timer-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.timer-time {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1a1a2e;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.timer-name {
+  font-size: 13px;
+  color: #606266;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timer-phase {
+  font-size: 11px;
+  color: #10b981;
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.timer-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 0 0 16px 16px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--type-color) 0%, var(--type-color)80 100%);
+  transition: width 1s linear;
+  border-radius: 0 0 0 16px;
+}
+
+/* 悬停控制 */
+.hover-controls {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%) translateX(10px);
+  display: flex;
+  gap: 8px;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 10;
+}
+
+.floating-timer.hovered .hover-controls {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.ctrl-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  color: #606266;
+}
+
+.ctrl-btn:hover {
+  transform: scale(1.1);
+}
+
+.ctrl-btn.pause {
+  color: #e6a23c;
+}
+
+.ctrl-btn.resume {
+  color: #67c23a;
+}
+
+.ctrl-btn.stop {
+  color: #f56c6c;
+}
+
+/* 过渡动画 */
+.timer-float-enter-active,
+.timer-float-leave-active {
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.timer-float-enter-from,
+.timer-float-leave-to {
+  opacity: 0;
+  transform: translateX(100px) scale(0.8);
+}
+
+.timer-float-move {
+  transition: transform 0.3s;
+}

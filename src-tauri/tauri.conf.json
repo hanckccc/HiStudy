@@ -1,0 +1,101 @@
+{
+  "build": {
+    "beforeBuildCommand": "cd frontend/english-learning-app && npm run build",
+    "beforeDevCommand": "cd frontend/english-learning-app && npm run dev",
+    "devPath": "http://localhost:5173",
+    "distDir": "../frontend/english-learning-app/dist",
+    "withGlobalTauri": false
+  },
+  "package": {
+    "productName": "HiStudy",
+    "version": "0.1.0"
+  },
+  "tauri": {
+    "allowlist": {
+      "all": false,
+      "shell": {
+        "all": false,
+        "open": true,
+        "sidecar": true,
+        "execute": true
+      },
+      "fs": {
+        "all": true,
+        "readFile": true,
+        "writeFile": true,
+        "readDir": true,
+        "copyFile": true,
+        "createDir": true,
+        "removeDir": true,
+        "removeFile": true,
+        "renameFile": true,
+        "exists": true
+      },
+      "path": {
+        "all": true
+      },
+      "http": {
+        "all": true,
+        "request": true
+      },
+      "process": {
+        "all": false,
+        "relaunch": true
+      }
+    },
+    "bundle": {
+      "active": true,
+      "category": "Education",
+      "copyright": "© 2026 HiStudy",
+      "deb": {
+        "depends": []
+      },
+      "externalBin": [],
+      "icon": [
+        "icons/32x32.png",
+        "icons/128x128.png",
+        "icons/128x128@2x.png",
+        "icons/icon.icns",
+        "icons/icon.ico"
+      ],
+      "identifier": "com.histudy.app",
+      "longDescription": "打卡学习节节高 - 结合AI语义检索的高效学习工具",
+      "macOS": {
+        "entitlements": null,
+        "exceptionDomain": "",
+        "frameworks": [],
+        "providerShortName": null,
+        "signingIdentity": null
+      },
+      "resources": [
+        "../python/"
+      ],
+      "shortDescription": "打卡学习节节高",
+      "targets": ["msi"],
+      "windows": {
+        "certificateThumbprint": null,
+        "digestAlgorithm": "sha256",
+        "timestampUrl": ""
+      }
+    },
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' http://127.0.0.1:8654"
+    },
+    "updater": {
+      "active": false
+    },
+    "windows": [
+      {
+        "fullscreen": false,
+        "height": 800,
+        "resizable": true,
+        "title": "打卡学习节节高",
+        "width": 1200,
+        "minWidth": 900,
+        "minHeight": 600,
+        "center": true,
+        "visible": true
+      }
+    ]
+  }
+}

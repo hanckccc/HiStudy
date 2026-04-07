@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+frontendenglish-learning-appnode_modules
+src-tauritarget
+
+# Build outputs
+frontendenglish-learning-appdist
+
+# Logs
+.log
+npm-debug.log
+
+# Rust
+src-tauriCargo.lock
+
+# IDE
+.vscode
+.idea
+.DS_Store
+
+# Environment
+.env
+
+# Database
+.db
+.sqlite

@@ -1,0 +1,296 @@
+/* 保持原有样式不变 */
+.mini-timer-pro {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  min-width: 180px;
+}
+
+.mini-timer-pro:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+}
+
+.mini-timer-pro.running {
+  border-color: var(--type-color);
+  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(255,255,255,0.9) 100%);
+}
+
+.mini-timer-pro.compact {
+  min-width: auto;
+  padding: 12px;
+}
+
+.mini-timer-pro.compact .mini-label {
+  display: none;
+}
+
+/* CSS 动态背景 */
+.mini-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.mini-aurora {
+  position: absolute;
+  inset: -50%;
+  background: radial-gradient(ellipse at center, var(--type-color) 0%, transparent 70%);
+  opacity: 0.1;
+  filter: blur(20px);
+  animation: aurora-rotate 10s linear infinite;
+}
+
+@keyframes aurora-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.mini-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--type-color);
+  border-radius: 50%;
+  opacity: 0.5;
+  animation: particle-float 3s ease-in-out infinite;
+}
+
+.particle:nth-child(1) { top: 20%; left: 20%; animation-delay: 0s; }
+.particle:nth-child(2) { top: 60%; left: 80%; animation-delay: 0.5s; }
+.particle:nth-child(3) { top: 80%; left: 40%; animation-delay: 1s; }
+.particle:nth-child(4) { top: 30%; left: 60%; animation-delay: 1.5s; }
+.particle:nth-child(5) { top: 70%; left: 20%; animation-delay: 2s; }
+
+@keyframes particle-float {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+  50% { transform: translateY(-10px) scale(1.2); opacity: 0.8; }
+}
+
+/* CSS 动画图标 - 替代 Lottie */
+.mini-icon-container {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.css-running-icon {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.running-ring {
+  position: absolute;
+  border: 2px solid var(--type-color);
+  border-radius: 50%;
+  opacity: 0.3;
+}
+
+.running-ring.ring-1 {
+  width: 100%;
+  height: 100%;
+  animation: ring-expand 2s ease-out infinite;
+}
+
+.running-ring.ring-2 {
+  width: 80%;
+  height: 80%;
+  animation: ring-expand 2s ease-out infinite 0.5s;
+}
+
+@keyframes ring-expand {
+  0% { transform: scale(0.8); opacity: 0.5; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+
+.running-core {
+  font-size: 24px;
+  animation: core-pulse 1s ease-in-out infinite;
+}
+
+@keyframes core-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+}
+
+.css-paused-icon {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.paused-symbol {
+  font-size: 24px;
+  opacity: 0.7;
+}
+
+.paused-pulse {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #e6a23c;
+  border-radius: 50%;
+  opacity: 0;
+  animation: paused-pulse 2s ease-in-out infinite;
+}
+
+@keyframes paused-pulse {
+  0%, 100% { transform: scale(1); opacity: 0; }
+  50% { transform: scale(1.1); opacity: 0.3; }
+}
+
+.mini-icon-static {
+  font-size: 28px;
+}
+
+/* 时间显示 */
+.mini-display {
+  flex: 1;
+  z-index: 1;
+}
+
+.mini-time {
+  font-size: 24px;
+  font-weight: 600;
+  color: #1a1a2e;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.mini-label {
+  font-size: 12px;
+  color: #909399;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+/* 进度环 */
+.mini-ring {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: var(--type-color);
+  transform: rotate(-90deg);
+  opacity: 0.3;
+  transition: opacity 0.3s;
+}
+
+.mini-timer-pro:hover .mini-ring {
+  opacity: 0.6;
+}
+
+.progress-circle {
+  transition: stroke-dashoffset 1s linear;
+}
+
+/* 控制按钮 */
+.mini-controls {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%) translateX(10px);
+  display: flex;
+  gap: 6px;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 10;
+}
+
+.mini-timer-pro:hover .mini-controls {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.micro-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  color: #606266;
+}
+
+.micro-btn:hover {
+  transform: scale(1.1);
+}
+
+.micro-btn.pause {
+  color: #e6a23c;
+}
+
+.micro-btn.resume {
+  color: #67c23a;
+}
+
+.micro-btn.stop {
+  color: #f56c6c;
+}
+
+/* 过渡动画 */
+.mini-bounce-enter-active {
+  animation: mini-bounce-in 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.mini-bounce-leave-active {
+  animation: mini-bounce-out 0.3s ease;
+}
+
+@keyframes mini-bounce-in {
+  0% {
+    opacity: 0;
+    transform: scale(0) translateY(50px);
+  }
+  50% {
+    transform: scale(1.1) translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes mini-bounce-out {
+  to {
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+  }
+}

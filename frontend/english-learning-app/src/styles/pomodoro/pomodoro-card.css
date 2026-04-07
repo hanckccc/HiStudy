@@ -1,0 +1,830 @@
+/* 删除确认状态 */
+.pomodoro-card.is-deleting {
+  transform: scale(1.02);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+}
+/* ===== 嵌入卡片内部的删除确认层 ===== */
+.delete-confirm-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 200;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+}
+.delete-confirm-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+  animation: confirm-pop 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+@keyframes confirm-pop {
+  0% { opacity: 0; transform: scale(0.8) translateY(20px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.delete-icon-wrapper {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.delete-icon-bg {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+  animation: icon-pulse 2s ease-in-out infinite;
+}
+@keyframes icon-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+.delete-icon-ring {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #ff4757;
+  border-radius: 50%;
+  opacity: 0.3;
+  animation: ring-expand 2s ease-out infinite;
+}
+@keyframes ring-expand {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.3); opacity: 0; }
+}
+.delete-text h4 {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+.delete-text p {
+  margin: 0;
+  font-size: 14px;
+  color: #606266;
+  max-width: 200px;
+  line-height: 1.5;
+}
+.delete-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+.btn-cancel-inline,
+.btn-delete-inline {
+  padding: 10px 24px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  min-width: 80px;
+}
+.btn-cancel-inline {
+  background: #f4f4f5;
+  color: #606266;
+}
+.btn-cancel-inline:hover:not(:disabled) {
+  background: #e4e4e7;
+  transform: translateY(-1px);
+}
+.btn-delete-inline {
+  background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+  color: white;
+  box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+}
+.btn-delete-inline:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 71, 87, 0.4);
+}
+.btn-delete-inline:disabled,
+.btn-cancel-inline:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: white;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+/* 删除确认层过渡动画 */
+.delete-confirm-slide-enter-active,
+.delete-confirm-slide-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.delete-confirm-slide-enter-from {
+  opacity: 0;
+  transform: scale(0.9);
+}
+.delete-confirm-slide-leave-to {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.pomodoro-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.pomodoro-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* ===== 撕开效果容器 - 右上角 ===== */
+.corner-peel-container {
+  position: absolute;
+  top: -2px;
+  right: -2px;  /* 改为 right */
+  width: 90px;
+  height: 90px;
+  z-index: 100;
+  cursor: pointer;
+  filter: drop-shadow(-2px 2px 4px rgba(0,0,0,0.1));  /* 阴影方向调整 */
+}
+
+/* 底层 - 撕开后的背面（红色警告纹理）- 右上角 */
+.peel-back {
+  position: absolute;
+  top: 0;
+  right: 0;  /* 改为 right */
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(225deg, #ff4757 0%, #ff3838 50%, #ff6b6b 100%);  /* 渐变方向改为 225deg */
+  border-radius: 0 20px 0 0;  /* 改为右上角圆角 */
+  clip-path: polygon(100% 0, 0 0, 100% 100%);  /* 改为右上角三角形 */
+  opacity: 0;
+  transform: scale(0.8) rotate(5deg);  /* 旋转方向改为顺时针 */
+  transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  overflow: hidden;
+}
+
+/* 警告条纹图案 */
+.peel-pattern {
+  position: absolute;
+  top: 0;
+  right: 0;  /* 改为 right */
+  width: 200%;
+  height: 200%;
+  background: repeating-linear-gradient(
+          -45deg,  /* 改为 -45deg */
+          transparent,
+          transparent 10px,
+          rgba(255,255,255,0.1) 10px,
+          rgba(255,255,255,0.1) 20px
+  );
+  animation: slide-pattern 20s linear infinite;
+}
+
+@keyframes slide-pattern {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(-28px, 28px); }  /* 改为负值 */
+}
+
+/* 纸张纹理 */
+.peel-texture {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.15'/%3E%3C/svg%3E");
+  opacity: 0.3;
+  mix-blend-mode: overlay;
+}
+
+/* 顶层 - 可撕开的角（带锯齿边缘）- 右上角 */
+.peel-front {
+  position: absolute;
+  top: 0;
+  right: 0;  /* 改为 right */
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(225deg, #f8f9fa 0%, #e9ecef 50%, #dee2e6 100%);  /* 渐变方向改为 225deg */
+  border-radius: 0 20px 0 0;  /* 改为右上角圆角 */
+  transform-origin: 100% 0;  /* 改为右上角为旋转中心 */
+  transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  box-shadow:
+          -2px 2px 8px rgba(0,0,0,0.1),  /* 阴影方向调整 */
+          inset -1px 1px 0 rgba(255,255,255,0.8);  /* 内阴影调整 */
+  overflow: hidden;
+}
+
+/* 锯齿边缘 SVG */
+.tear-edge {
+  position: absolute;
+  top: 0;
+  right: 0;  /* 改为 right */
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tear-path {
+  fill: #f8f9fa;
+  stroke: rgba(0,0,0,0.1);
+  stroke-width: 0.5;
+  filter: drop-shadow(-1px 1px 1px rgba(0,0,0,0.1));  /* 阴影方向调整 */
+}
+
+.peel-content {
+  position: absolute;
+  top: 0;
+  right: 0;  /* 改为 right */
+  width: 100%;
+  height: 100%;
+  clip-path: polygon(100% 0, 0 0, 100% 100%);  /* 改为右上角三角形 */
+}
+
+.peel-hint {
+  position: absolute;
+  top: 12px;
+  right: 12px;  /* 改为 right */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: #909399;
+  font-size: 10px;
+  transition: all 0.3s;
+}
+
+.peel-hint .el-icon {
+  font-size: 16px;
+  animation: snip 2s ease-in-out infinite;
+}
+
+.hint-text {
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+@keyframes snip {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(15deg); }  /* 改为正值 */
+  75% { transform: rotate(-10deg); }  /* 改为负值 */
+}
+
+/* 3D 阴影效果 */
+.peel-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 0;  /* 改为 left */
+  width: 70%;
+  height: 70%;
+  background: linear-gradient(225deg, transparent 40%, rgba(0,0,0,0.1) 100%);  /* 改为 225deg */
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.peel-fold-shadow {
+  position: absolute;
+  top: 0;
+  right: 0;  /* 改为 right */
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(225deg, rgba(0,0,0,0.05) 0%, transparent 50%);  /* 改为 225deg */
+  pointer-events: none;
+}
+
+/* ===== 撕开状态动画 - 右上角 ===== */
+.corner-peeled .peel-back {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.corner-peeled .peel-front {
+  transform: rotate(75deg) translateX(15px) translateY(5px);  /* 改为正值旋转 */
+  box-shadow:
+          -8px 8px 25px rgba(0,0,0,0.25),  /* 阴影方向调整 */
+          -15px 15px 35px rgba(0,0,0,0.15);
+}
+
+.corner-peeled .peel-front .tear-path {
+  fill: #e9ecef;
+  filter: drop-shadow(-2px 2px 3px rgba(0,0,0,0.2));  /* 阴影方向调整 */
+}
+
+.corner-peeled .peel-hint {
+  opacity: 0;
+  transform: scale(0.5) rotate(45deg);  /* 改为正值旋转 */
+}
+
+.corner-peeled .peel-shadow {
+  opacity: 0;
+}
+
+/* 删除按钮 - 从撕口跳出（带脉冲动画） */
+.delete-btn-peeled {
+  position: absolute;
+  top: 45%;
+  right: 45%;  /* 改为 right */
+  transform: translate(50%, -50%);  /* 改为正值 */
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  z-index: 10;
+  padding: 0;
+}
+
+.btn-bg {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #ff4757 0%, #ff3838 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 22px;
+  box-shadow:
+          0 4px 15px rgba(255, 71, 87, 0.5),
+          0 0 0 4px rgba(255, 71, 87, 0.2);
+  transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  position: relative;
+  z-index: 2;
+}
+
+.delete-btn-peeled:hover .btn-bg {
+  transform: scale(1.15);
+  box-shadow:
+          0 6px 25px rgba(255, 71, 87, 0.6),
+          0 0 0 8px rgba(255, 71, 87, 0.15);
+}
+
+/* 外圈脉冲动画 */
+.btn-ring {
+  position: absolute;
+  top: 50%;
+  right: 50%;  /* 改为 right */
+  transform: translate(50%, -50%);  /* 改为正值 */
+  width: 100%;
+  height: 100%;
+  border: 2px solid #ff4757;
+  border-radius: 50%;
+  opacity: 0;
+  z-index: 1;
+}
+
+.delete-btn-peeled:hover .btn-ring {
+  animation: ripple 1.5s ease-out infinite;
+}
+
+@keyframes ripple {
+  0% {
+    transform: translate(50%, -50%) scale(1);  /* 改为正值 */
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(50%, -50%) scale(1.8);  /* 改为正值 */
+    opacity: 0;
+  }
+}
+
+/* 跳出动画 */
+.pop-out-enter-active {
+  animation: pop-out 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.pop-out-leave-active {
+  animation: pop-out 0.3s reverse;
+}
+
+@keyframes pop-out {
+  0% {
+    opacity: 0;
+    transform: translate(50%, -50%) scale(0) rotate(180deg);  /* 改为正值 */
+  }
+  60% {
+    transform: translate(50%, -50%) scale(1.3) rotate(-10deg);  /* 改为负值 */
+  }
+  80% {
+    transform: translate(50%, -50%) scale(0.9) rotate(5deg);  /* 改为正值 */
+  }
+  100% {
+    opacity: 1;
+    transform: translate(50%, -50%) scale(1) rotate(0deg);
+  }
+}
+
+/* 确认弹窗样式 */
+:deep(.delete-confirm-dialog) {
+  border-radius: 16px;
+}
+
+:deep(.delete-confirm-dialog .el-dialog__header) {
+  text-align: center;
+  padding-bottom: 0;
+}
+
+:deep(.delete-confirm-dialog .el-dialog__body) {
+  padding: 20px;
+}
+
+.confirm-content {
+  text-align: center;
+}
+
+.confirm-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-10deg); }
+  75% { transform: rotate(10deg); }
+}
+
+.confirm-content p {
+  margin: 0;
+  color: #606266;
+  font-size: 14px;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* 背景效果 */
+.card-bg-effects {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 20px;
+}
+
+.gradient-orb {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.15;
+  top: -50px;
+  right: -50px;  /* 改为 right */
+  transition: opacity 0.3s;
+}
+
+.pomodoro-card:hover .gradient-orb {
+  opacity: 0.25;
+}
+
+.glass-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+          105deg,
+          transparent 40%,
+          rgba(255, 255, 255, 0.4) 45%,
+          rgba(255, 255, 255, 0.6) 50%,
+          rgba(255, 255, 255, 0.4) 55%,
+          transparent 60%
+  );
+  transform: translateX(100%);  /* 改为正值 */
+  transition: transform 0.6s;
+}
+
+.pomodoro-card:hover .glass-shine {
+  transform: translateX(-100%);  /* 改为负值 */
+}
+
+/* 活跃状态动画 */
+.active-pulse-ring {
+  position: absolute;
+  inset: -2px;
+  border: 2px solid;
+  border-radius: 22px;
+  animation: pulse-ring 2s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.05);
+    opacity: 0;
+  }
+}
+
+/* 头部布局 - 移除左侧padding，可能需要调整右侧 */
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  position: relative;
+  z-index: 1;
+  padding-right: 70px;  /* 给右上角撕开角留出空间 */
+}
+
+.type-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.3s;
+}
+
+.pomodoro-card:hover .type-icon {
+  transform: scale(1.05) rotate(-5deg);
+}
+
+.title-section {
+  flex: 1;
+  min-width: 0;
+}
+
+.pomodoro-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin: 0 0 8px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pulse-dot {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+  animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+/* 配置区域 */
+.config-section {
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.config-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(248, 249, 252, 0.8);
+  border-radius: 12px;
+  transition: all 0.2s;
+}
+
+.config-item:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateX(4px);
+}
+
+.item-icon-wrapper {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.item-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.item-value {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.item-value small {
+  font-size: 12px;
+  font-weight: 400;
+  margin-left: 2px;
+  opacity: 0.7;
+}
+
+.item-label {
+  font-size: 12px;
+  color: #909399;
+}
+
+/* 统计条 */
+.stats-bar {
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.stats-track {
+  height: 6px;
+  background: #f0f2f5;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.stats-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.6s ease;
+}
+
+.stats-text {
+  font-size: 12px;
+  color: #606266;
+}
+
+/* 底部区域 */
+.card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+}
+
+.footer-status {
+  height: 24px;
+}
+
+.status-active {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #67c23a;
+  font-weight: 500;
+}
+
+.breathing-dot {
+  width: 8px;
+  height: 8px;
+  background: #67c23a;
+  border-radius: 50%;
+  animation: breathing 2s ease-in-out infinite;
+}
+
+@keyframes breathing {
+  0%, 100% { opacity: 0.4; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+.focus-btn {
+  position: relative;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.3s;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.focus-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.focus-btn:active {
+  transform: translateY(0);
+}
+
+.btn-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.btn-shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+          105deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.3) 50%,
+          transparent 70%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.6s;
+}
+
+.focus-btn:hover .btn-shine {
+  transform: translateX(100%);
+}
+
+/* 状态过渡动画 */
+.status-fade-enter-active,
+.status-fade-leave-active {
+  transition: all 0.3s ease;
+}
+
+.status-fade-enter-from,
+.status-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+/* 拖拽状态 */
+.is-dragging {
+  opacity: 0.5;
+  transform: scale(0.95);
+}
+
+.has-active-timer {
+  border: 2px solid var(--type-color);
+}
+
+/* 禁用状态 */
+.corner-peel-container.has-active-timer {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* 添加 mini 模式样式 */
+.pomodoro-card.mini {
+  padding: 16px;
+}
+
+.pomodoro-card.mini .card-header {
+  margin-bottom: 12px;
+}
+
+.pomodoro-card.mini .type-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.pomodoro-card.mini .pomodoro-name {
+  font-size: 14px;
+}
+
+.pomodoro-card.mini .config-section {
+  display: none; /* 紧凑模式下隐藏详细配置 */
+}
+
+.pomodoro-card.mini .card-footer {
+  margin-top: 12px;
+}

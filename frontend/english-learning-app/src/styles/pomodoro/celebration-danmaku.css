@@ -1,0 +1,174 @@
+.celebration-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  overflow: hidden;
+  background: radial-gradient(circle at center, rgba(255,215,0,0.1) 0%, transparent 70%);
+  transition: opacity 0.5s ease;
+}
+
+.celebration-container.fading {
+  opacity: 0;
+}
+
+.rain-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.rain-item {
+  position: absolute;
+  font-weight: bold;
+  animation: rain-fall 3s ease-out forwards;
+  text-shadow: 0 0 10px currentColor;
+}
+
+.rain-item.gold {
+  color: #FFD700;
+}
+
+.rain-item.sparkle {
+  color: #FFF;
+  animation: rain-fall 3s ease-out forwards, sparkle 0.5s ease-in-out infinite alternate;
+}
+
+.rain-item.emoji {
+  filter: drop-shadow(0 0 5px rgba(255,215,0,0.5));
+}
+
+@keyframes rain-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.5);
+  }
+  10% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  90% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(20px) scale(0.8);
+  }
+}
+
+@keyframes sparkle {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.3); }
+}
+
+.center-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.center-content {
+  text-align: center;
+  position: relative;
+}
+
+.center-glow {
+  position: absolute;
+  inset: -50px;
+  background: radial-gradient(circle, rgba(255,215,0,0.3) 0%, transparent 70%);
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+}
+
+.center-emoji {
+  font-size: 80px;
+  animation: emoji-bounce 1s ease-in-out infinite;
+  display: block;
+  margin-bottom: 16px;
+}
+
+@keyframes emoji-bounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-20px) scale(1.1); }
+}
+
+.center-title {
+  font-size: 48px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+  text-shadow: 0 0 30px rgba(255,215,0,0.5);
+}
+
+.center-subtitle {
+  font-size: 24px;
+  color: #FFF;
+  font-weight: 600;
+}
+
+/* 彩带 */
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.confetti {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: -10px;
+  animation: confetti-fall linear forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100vh) rotate(720deg);
+    opacity: 0;
+  }
+}
+
+/* 星星 */
+.stars-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.star {
+  position: absolute;
+  color: #FFD700;
+  animation: star-twinkle 2s ease-in-out infinite;
+}
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.3; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* 过渡动画 */
+.scale-in-enter-active {
+  transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.scale-in-enter-from {
+  opacity: 0;
+  transform: scale(0);
+}
+
+.scale-in-enter-to {
+  opacity: 1;
+  transform: scale(1);
+}
